@@ -1,0 +1,47 @@
+# ADGCL-DDI default config
+seed: 42
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  drug_smiles: drug_smiles.csv          # cols: ,drug_id,smiles
+  ddis: ddis.csv                        # cols: ,d1,d2,type,split,smiles1,smiles2
+  interaction_info: Interaction_information.csv
+  num_classes: 86
+
+split:
+  scheme: cold            # one of: random | cold | temporal
+  ratios: [0.7, 0.15, 0.15]   # used by random (S0)
+  test_drug_frac: 0.2         # used by cold (drug-disjoint); yields train / test / s1 / s2
+  valid_frac: 0.1             # carved from seen-seen pairs for cold (validation)
+  seen_test_frac: 0.1         # carved from seen-seen pairs for cold (warm/S0-like test)
+
+# placeholders for later milestones (M1+)
+encoder:
+  type: gine
+  hidden_dim: 300
+  num_layers: 5
+  dropout: 0.3
+
+pretrain:                # M2: label-free adversarial-IB graph contrastive
+  epochs: 80
+  batch_size: 256
+  lr: 0.001
+  proj_dim: 128
+  temperature: 0.2
+  keep_target: 0.8       # rho: ~fraction of edges the IB budget keeps
+  ib_lambda: 5.0         # budget penalty strength
+  aug_temp: 1.0          # Gumbel-sigmoid temperature
+  num_workers: 0         # 0 avoids GeoLoader worker deadlock (env-dependent)
+
+train:
+  batch_size: 1024
+  lr: 0.0005
+  weight_decay: 1.0e-4
+  epochs: 40
+  patience: 8
+  loss: wce            # wce | focal
+  focal_gamma: 2.0
+  num_workers: 6
+  amp: true
+  init_encoder: null   # set via --init-encoder runs/pretrain_encoder.pt for M2

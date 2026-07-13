@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# runs, checkpoints, logs
+runs/
+wandb/
+*.pt
+*.ckpt
+*.log
+
+# processed data (rebuild with adgcl.data.build)
+data/processed/
+
+# DrugBank-derived files are NOT redistributable — never commit them
+data/raw/ddis.csv
+data/raw/drug_smiles.csv
+data/raw/drug_names.csv
+data/raw/Interaction_information.csv
+data/raw/data_inchikeys.csv
+data/raw/data_interaction_info.csv
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
